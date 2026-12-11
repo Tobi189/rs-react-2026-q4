@@ -31,3 +31,11 @@
 - **Decision & justification:** Continued with the existing controlled form and parent callback design.
 - **Concepts explained:** Each `htmlFor` label now matches the `id` of its own control.
 - **TODO:** Rerun `pnpm format:fix` after the final edit, then commit the first slice.
+
+## 2026-12-11 — Search interaction test
+
+- **Did:** Added an RTL test using `userEvent` to enter a city, submit the form, and verify the page displays the city with the default units.
+- **Options considered:** Exercise the interaction through `App`, or test `SearchBar`'s callback separately; weighed checking the full user-visible flow against isolating the child component contract. Read `docs/README.md` → Testing strategy (Vitest / React Testing Library).
+- **Decision & justification:** Test through `App` because it renders `SearchBar` and owns submitted search state; the test checks that a user can enter a city, submit it, and see the result on the page, rather than only checking that `SearchBar` calls a function.
+- **Concepts explained:** `userEvent` drives interactions through the controls as a user would.
+- **TODO:** Rerun `pnpm coverage` and use the updated uncovered lines/branches to choose the next behavior to test.
