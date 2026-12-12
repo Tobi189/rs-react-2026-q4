@@ -1,13 +1,133 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { afterEach, expect, it, describe, vi } from 'vitest';
+
 import { App } from './App';
 
-describe('App', () => {
-  it('displays the submitted city and default units', async () => {
-    const user = userEvent.setup();
+function jsonResponse(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+async function searchFor(city: string, units: 'metric' | 'imperial' = 'metric') {
+  const user = userEvent.setup();
+  await user.type(screen.getByRole('textbox', { name: 'City' }), city);
+  if (units === 'imperial') {
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Units' }), 'imperial');
+  }
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  return user;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('App search', () => {
+  it('shows loading, then the city and its metric temperature', async () => {
+    let finishLookup!: (response: Response) => void;
+    const lookup = new Promise<Response>((resolve) => {
+      finishLookup = resolve;
+    });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockReturnValueOnce(lookup)
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 14.5 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
     render(<App />);
-    await user.type(screen.getByRole('textbox', { name: 'City' }), 'Tbilisi');
+    await searchFor('Tbilisi');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading weather');
+
+    finishLookup(jsonResponse({ results: [{ latitude: 41.72, longitude: 44.79 }] }));
+    expect(await screen.findByRole('heading', { name: 'Tbilisi' })).toBeInTheDocument();
+    expect(screen.getByText('Current temperature: 14.5°C')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    const lookupUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    const weatherUrl = new URL(String(fetchMock.mock.calls[1]?.[0]));
+    expect(lookupUrl.searchParams.get('name')).toBe('Tbilisi');
+    expect(weatherUrl.searchParams.get('latitude')).toBe('41.72');
+    expect(weatherUrl.searchParams.get('longitude')).toBe('44.79');
+    expect(weatherUrl.searchParams.get('temperature_unit')).toBe('celsius');
+  });
+
+  it('uses imperial units and displays a zero-degree temperature', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 40.71, longitude: -74.01 }] }))
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 0 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await searchFor('New York', 'imperial');
+    expect(await screen.findByText('Current temperature: 0°F')).toBeInTheDocument();
+    expect(new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get('temperature_unit')).toBe(
+      'fahrenheit',
+    );
+  });
+
+  it('shows a useful message when no city matches', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(jsonResponse({ results: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await searchFor('NotARealCity');
+    expect(await screen.findByRole('alert')).toHaveTextContent('City not found');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Current temperature/u)).not.toBeInTheDocument();
+  });
+
+  it('shows a readable error when the network fails', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    await searchFor('Tbilisi');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load weather. Check your connection and try again.',
+    );
+  });
+
+  it('keeps the latest result if an older request finishes later', async () => {
+    let finishOldWeather!: (response: Response) => void;
+    const oldWeather = new Promise<Response>((resolve) => {
+      finishOldWeather = resolve;
+    });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 41.72, longitude: 44.79 }] }))
+      .mockReturnValueOnce(oldWeather)
+      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 51.51, longitude: -0.13 }] }))
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 12 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    const user = await searchFor('Tbilisi');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await user.clear(screen.getByRole('textbox', { name: 'City' }));
+    await user.type(screen.getByRole('textbox', { name: 'City' }), 'London');
     await user.click(screen.getByRole('button', { name: 'Search' }));
-    expect(screen.getByText('You searched for Tbilisi (metric)')).toBeInTheDocument();
+    expect(await screen.findByText('Current temperature: 12°C')).toBeInTheDocument();
+
+    expect(fetchMock.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+    await act(async () => {
+      finishOldWeather(jsonResponse({ current: { temperature_2m: 99 } }));
+      await oldWeather;
+    });
+    expect(screen.queryByText('Current temperature: 99°C')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'London' })).toBeInTheDocument();
+  });
+
+  it('does not search for an empty city', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('textbox', { name: 'City' }), '   ');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText('Search for a city to see its weather.')).toBeInTheDocument();
   });
 });

@@ -39,3 +39,36 @@
 - **Decision & justification:** Test through `App` because it renders `SearchBar` and owns submitted search state; the test checks that a user can enter a city, submit it, and see the result on the page, rather than only checking that `SearchBar` calls a function.
 - **Concepts explained:** `userEvent` drives interactions through the controls as a user would.
 - **TODO:** Rerun `pnpm coverage` and use the updated uncovered lines/branches to choose the next behavior to test.
+
+## 2026-12-12 — Search request ownership and data source
+
+- **Did:** Chose `App` to own the search fetch and its loading, error, and result state; `SearchResult` will display successful data passed as props. Selected Open-Meteo as the weather data source.
+- **Options considered:** `App` owns the request lifecycle and passes display data down, or `SearchResult` receives the query and owns the request lifecycle; Open-Meteo, another key-free public API, or a local mock. Weighed where request state is used, the component's responsibility, city lookup, current weather, units, and test mocking. Read `docs/TASK.md` → Features 3 and 6, and `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** “I choose `App` to own the fetch and its loading, error, and result state because it receives searches and will later use the result for saved locations. `SearchResult` will only display successful data passed as props. I’m leaning toward Open-Meteo because it needs no key, though it requires a city lookup before the weather request.”
+- **Concepts explained:** Open-Meteo separates place-name lookup from its coordinate-based forecast request.
+- **Skills used:** /composition-review
+- **TODO:** Sketch the effect flow before implementation.
+
+## 2026-12-12 — Effect cleanup decision deferred
+
+- **Did:** Deferred choosing how to handle stale or in-flight search requests during cleanup.
+- **Options considered:** Abort the request or ignore its result during cleanup; weigh handling of new searches, unmounting, and duplicate requests. Read `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Deferred by student — read the `useEffect` section and sketch the search flow first; choose the cleanup approach before coding the effect.
+- **Concepts explained:** An effect can run in response to submitted-search state and update loading, result, or error state.
+- **TODO:** Revisit before implementing the search effect.
+
+## 2026-12-12 — Abort stale search requests
+
+- **Did:** Chose `AbortController` cleanup for search requests. The effect aborts its request on cleanup, and its aborted checks prevent old request handlers from replacing the current result or loading state. The student reports local checks pass.
+- **Options considered:** Abort the earlier request or allow it to finish and ignore its result; considered whether a newer search makes the older request useful and how to prevent stale results.
+- **Decision & justification:** Choose aborting the old request because a new search makes the earlier request unnecessary; aborted checks prevent an old response replacing the new result.
+- **Concepts explained:** Effect cleanup can abort an in-flight request, while checking the aborted signal avoids applying that request's completion handlers.
+- **TODO:** None for search-request cleanup.
+
+## 2026-12-12 — Search error messages
+
+- **Did:** Chose a specific “City not found” message when lookup returns no matches and one readable general message for network or service failures.
+- **Options considered:** Use separate messages for lookup and weather failures, or a shared readable message for service/network failures; considered whether the user can take a distinct action based on the error.
+- **Decision & justification:** Show “City not found” for an empty lookup result and one readable general message for network or service failures.
+- **Concepts explained:** A failed lookup with no matches is different from a failed request; both should be communicated as user-facing state.
+- **TODO:** None for search error messaging.
