@@ -72,3 +72,11 @@
 - **Decision & justification:** Show “City not found” for an empty lookup result and one readable general message for network or service failures.
 - **Concepts explained:** A failed lookup with no matches is different from a failed request; both should be communicated as user-facing state.
 - **TODO:** None for search error messaging.
+
+## 2026-12-12 — Localized fetch timestamp
+
+- **Did:** Formatted the fetch timestamp in `SearchResult` as a localized date and time.
+- **Options considered:** Localized date and time, a fixed date-time format, or relative time; considered readability, exactness, and whether the display would need periodic updates. Read `docs/TASK.md` → Feature 4 for the timestamp field.
+- **Decision & justification:** Chose localized date and time “so it returns something readable.”
+- **Concepts explained:** `Date` converts the millisecond timestamp to a date value, and `toLocaleString()` formats it for the viewer's locale.
+- **TODO:** None.

@@ -32,16 +32,19 @@ describe('App search', () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockReturnValueOnce(lookup)
-      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 14.5 } }));
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 14.5, weather_code: 0 } }));
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
     await searchFor('Tbilisi');
     expect(screen.getByRole('status')).toHaveTextContent('Loading weather');
 
-    finishLookup(jsonResponse({ results: [{ latitude: 41.72, longitude: 44.79 }] }));
+    finishLookup(
+      jsonResponse({ results: [{ name: 'Tbilisi', latitude: 41.72, longitude: 44.79 }] }),
+    );
     expect(await screen.findByRole('heading', { name: 'Tbilisi' })).toBeInTheDocument();
     expect(screen.getByText('Current temperature: 14.5°C')).toBeInTheDocument();
+    expect(screen.getByText('Weather code: 0')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     const lookupUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
@@ -50,13 +53,16 @@ describe('App search', () => {
     expect(weatherUrl.searchParams.get('latitude')).toBe('41.72');
     expect(weatherUrl.searchParams.get('longitude')).toBe('44.79');
     expect(weatherUrl.searchParams.get('temperature_unit')).toBe('celsius');
+    expect(weatherUrl.searchParams.get('current')).toBe('temperature_2m,weather_code');
   });
 
   it('uses imperial units and displays a zero-degree temperature', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 40.71, longitude: -74.01 }] }))
-      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 0 } }));
+      .mockResolvedValueOnce(
+        jsonResponse({ results: [{ name: 'New York', latitude: 40.71, longitude: -74.01 }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 0, weather_code: 0 } }));
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
@@ -96,10 +102,14 @@ describe('App search', () => {
     });
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 41.72, longitude: 44.79 }] }))
+      .mockResolvedValueOnce(
+        jsonResponse({ results: [{ name: 'Tbilisi', latitude: 41.72, longitude: 44.79 }] }),
+      )
       .mockReturnValueOnce(oldWeather)
-      .mockResolvedValueOnce(jsonResponse({ results: [{ latitude: 51.51, longitude: -0.13 }] }))
-      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 12 } }));
+      .mockResolvedValueOnce(
+        jsonResponse({ results: [{ name: 'London', latitude: 51.51, longitude: -0.13 }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 12, weather_code: 3 } }));
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
@@ -112,7 +122,7 @@ describe('App search', () => {
 
     expect(fetchMock.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
     await act(async () => {
-      finishOldWeather(jsonResponse({ current: { temperature_2m: 99 } }));
+      finishOldWeather(jsonResponse({ current: { temperature_2m: 99, weather_code: 0 } }));
       await oldWeather;
     });
     expect(screen.queryByText('Current temperature: 99°C')).not.toBeInTheDocument();

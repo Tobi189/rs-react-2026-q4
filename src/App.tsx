@@ -3,12 +3,23 @@ import { useEffect, useState } from 'react';
 import SearchBar from './components/SearchBar';
 import SearchResult from './components/SearchResult';
 
+type CurrentResult = {
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: 'metric' | 'imperial';
+  temperature: number;
+  code: number;
+  fetchedAt: number;
+};
+
 export function App() {
   const [submittedSearch, setSubmittedSearch] = useState<{
     city: string;
     units: 'metric' | 'imperial';
   } | null>(null);
-  const [temperature, setTemperature] = useState<number | null>(null);
+
+  const [currentResult, setCurrentResult] = useState<CurrentResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +41,7 @@ export function App() {
         }
 
         const locationData = (await locationResponse.json()) as {
-          results?: Array<{ latitude: number; longitude: number }>;
+          results?: Array<{ name: string; latitude: number; longitude: number }>;
         };
         const location = locationData.results?.[0];
         if (!location) {
@@ -40,7 +51,7 @@ export function App() {
         const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
         weatherUrl.searchParams.set('latitude', String(location.latitude));
         weatherUrl.searchParams.set('longitude', String(location.longitude));
-        weatherUrl.searchParams.set('current', 'temperature_2m');
+        weatherUrl.searchParams.set('current', 'temperature_2m,weather_code');
         weatherUrl.searchParams.set(
           'temperature_unit',
           units === 'metric' ? 'celsius' : 'fahrenheit',
@@ -52,14 +63,28 @@ export function App() {
         }
 
         const weatherData = (await weatherResponse.json()) as {
-          current?: { temperature_2m?: number };
+          current?: { temperature_2m?: number; weather_code?: number };
         };
-        const value = weatherData.current?.temperature_2m;
-        if (typeof value !== 'number') {
-          throw new TypeError('Temperature was missing from the weather response.');
+
+        const current = weatherData.current;
+        const temperature = current?.temperature_2m;
+        const code = current?.weather_code;
+
+        if (typeof temperature !== 'number' || typeof code !== 'number') {
+          throw new TypeError('Weather data was incomplete.');
         }
 
-        if (!controller.signal.aborted) setTemperature(value);
+        if (!controller.signal.aborted) {
+          setCurrentResult({
+            name: location.name,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            units,
+            temperature,
+            code,
+            fetchedAt: Date.now(),
+          });
+        }
       } catch (error) {
         if (!controller.signal.aborted) {
           setErrorMessage(
@@ -82,7 +107,7 @@ export function App() {
       <h1>Weather Dashboard</h1>
       <SearchBar
         onSearch={(city, units) => {
-          setTemperature(null);
+          setCurrentResult(null);
           setErrorMessage('');
           setLoading(true);
           setSubmittedSearch({ city, units });
@@ -92,11 +117,13 @@ export function App() {
       {submittedSearch === null && <p>Search for a city to see its weather.</p>}
       {submittedSearch !== null && loading && <output>Loading weather…</output>}
       {submittedSearch !== null && !loading && errorMessage && <p role="alert">{errorMessage}</p>}
-      {submittedSearch !== null && !loading && !errorMessage && temperature !== null && (
+      {submittedSearch !== null && !loading && !errorMessage && currentResult !== null && (
         <SearchResult
           city={submittedSearch.city}
-          temperature={temperature}
+          temperature={currentResult.temperature}
+          weatherCode={currentResult.code}
           units={submittedSearch.units}
+          fetchedAt={currentResult.fetchedAt}
         />
       )}
     </main>
