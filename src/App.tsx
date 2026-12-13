@@ -28,6 +28,10 @@ export function App() {
   const [saved, dispatch] = useLocalStorage('saved-locations', SavedReducer, []);
 
   useEffect(() => {
+    dispatch({ type: 'reset-interrupted' });
+  }, [dispatch]);
+
+  useEffect(() => {
     if (submittedSearch === null) return;
 
     const { city, units } = submittedSearch;
@@ -161,6 +165,7 @@ export function App() {
       <SavedLocationsComponent
         locations={saved}
         onRemove={(id) => dispatch({ type: 'remove', id })}
+        dispatch={dispatch}
       />
     </main>
   );

@@ -1,39 +1,24 @@
-import type { SavedLocation } from '../SavedLocations';
-import SearchResult from './SearchResult';
+import type { Dispatch } from 'react';
+
+import type { SavedAction, SavedLocation } from '../SavedLocations';
+import SavedLocationItem from './SavedLocationItem';
 
 type Props = {
   locations: SavedLocation[];
   onRemove: (id: string) => void;
+  dispatch: Dispatch<SavedAction>;
 };
 
-export default function SavedLocationsComponent({ locations, onRemove }: Props) {
+export default function SavedLocationsComponent({ locations, onRemove, dispatch }: Props) {
   return (
     <ul>
       {locations.map((location) => (
-        <li key={location.id}>
-          {location.weather ? (
-            <SearchResult
-              city={location.name}
-              temperature={
-                location.units === 'metric'
-                  ? location.weather.tempC
-                  : (location.weather.tempC * 9) / 5 + 32
-              }
-              weatherCode={location.weather.code}
-              units={location.units}
-              fetchedAt={location.weather.fetchedAt}
-            />
-          ) : (
-            <p>Weather not available yet for {location.name}.</p>
-          )}
-          <button
-            onClick={() => {
-              onRemove(location.id);
-            }}
-          >
-            Remove
-          </button>
-        </li>
+        <SavedLocationItem
+          key={location.id}
+          location={location}
+          onRemove={onRemove}
+          dispatch={dispatch}
+        />
       ))}
     </ul>
   );

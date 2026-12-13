@@ -21,6 +21,23 @@ async function searchFor(city: string, units: 'metric' | 'imperial' = 'metric') 
   return user;
 }
 
+function storeTbilisi(status: 'success' | 'loading' = 'success') {
+  localStorage.setItem(
+    'saved-locations',
+    JSON.stringify([
+      {
+        id: 'tbilisi',
+        name: 'Tbilisi',
+        latitude: 41.72,
+        longitude: 44.79,
+        units: 'metric',
+        status,
+        weather: { tempC: 12, code: 3, fetchedAt: 100 },
+      },
+    ]),
+  );
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -191,5 +208,73 @@ describe('App search', () => {
     render(<App />);
 
     expect(screen.getByRole('listitem')).toHaveTextContent('Current temperature: 14.5°C');
+  });
+
+  it('refreshes one saved location using its coordinates', async () => {
+    storeTbilisi();
+    let finishRefresh!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finishRefresh = resolve;
+    });
+    const fetchMock = vi.fn<typeof fetch>().mockReturnValue(pending);
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Refreshing Tbilisi');
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeDisabled();
+    expect(screen.getByText('Current temperature: 12°C')).toBeInTheDocument();
+
+    finishRefresh(jsonResponse({ current: { temperature_2m: 20, weather_code: 1 } }));
+    expect(await screen.findByText('Current temperature: 20°C')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(url.searchParams.get('latitude')).toBe('41.72');
+    expect(url.searchParams.get('longitude')).toBe('44.79');
+    expect(url.searchParams.get('temperature_unit')).toBe('celsius');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps cached weather and shows a per-item refresh error', async () => {
+    storeTbilisi();
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new Error('offline')));
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not refresh weather');
+    expect(screen.getByText('Current temperature: 12°C')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+  });
+
+  it('aborts a saved-location refresh when that item is removed', async () => {
+    storeTbilisi();
+    let finishRefresh!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      finishRefresh = resolve;
+    });
+    const fetchMock = vi.fn<typeof fetch>().mockReturnValue(pending);
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+
+    await act(async () => {
+      finishRefresh(jsonResponse({ current: { temperature_2m: 99, weather_code: 0 } }));
+      await pending;
+    });
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  it('recovers an interrupted loading status after a reload', () => {
+    storeTbilisi('loading');
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

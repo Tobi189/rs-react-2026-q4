@@ -120,3 +120,12 @@
 - **Decision & justification:** The current coverage thresholds are met; this confirms the required coverage bar for the current code.
 - **Concepts explained:** The report still identifies unexecuted paths: HTTP failure and incomplete weather payload handling in `App`, the saved-item-without-weather fallback, and the selector's metric branch.
 - **TODO:** Add per-item refresh and the Error Boundary; consider tests for the uncovered paths if behavior coverage needs to expand.
+
+## 2026-12-13 — Per-location refresh lifecycle
+
+- **Did:** Added a refresh effect to each saved-location item, using its coordinates and Celsius data, dispatching per-item loading/success/error actions, and aborting on cleanup. Added startup recovery for persisted items left in `loading`. Tests now cover refresh success, failure, removal during refresh, and interrupted loading recovery; results for this slice were not reported yet.
+- **Options considered:** No new state-tool or cleanup choice; followed the previously logged reducer lifecycle and `AbortController` cleanup decisions.
+- **Decision & justification:** Continued with the existing reducer for item lifecycle transitions and request abortion during cleanup.
+- **Concepts explained:** The effect dependencies include the refresh trigger and request inputs; cleanup aborts the item request if its component unmounts or inputs change.
+- **Skills used:** /hooks-review
+- **TODO:** Run the new tests and local checks; Error Boundary work remains.
