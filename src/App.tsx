@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useReducer } from 'react';
 
 import SearchBar from './components/SearchBar';
 import SearchResult from './components/SearchResult';
+import { type SavedLocation, SavedReducer } from './SavedLocations';
+import SavedLocationsComponent from './components/SavedLocations';
 
 type CurrentResult = {
   name: string;
@@ -22,6 +24,7 @@ export function App() {
   const [currentResult, setCurrentResult] = useState<CurrentResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [saved, dispatch] = useReducer(SavedReducer, []);
 
   useEffect(() => {
     if (submittedSearch === null) return;
@@ -102,6 +105,28 @@ export function App() {
     return () => controller.abort();
   }, [submittedSearch]);
 
+  function saveCurrentResult() {
+    if (currentResult === null) return;
+
+    const location: SavedLocation = {
+      id: crypto.randomUUID(),
+      name: currentResult.name,
+      latitude: currentResult.latitude,
+      longitude: currentResult.longitude,
+      units: currentResult.units,
+      status: 'success',
+      weather: {
+        tempC:
+          currentResult.units === 'metric'
+            ? currentResult.temperature
+            : ((currentResult.temperature - 32) * 5) / 9,
+        code: currentResult.code,
+        fetchedAt: currentResult.fetchedAt,
+      },
+    };
+
+    dispatch({ type: 'add', location });
+  }
   return (
     <main>
       <h1>Weather Dashboard</h1>
@@ -118,14 +143,24 @@ export function App() {
       {submittedSearch !== null && loading && <output>Loading weather…</output>}
       {submittedSearch !== null && !loading && errorMessage && <p role="alert">{errorMessage}</p>}
       {submittedSearch !== null && !loading && !errorMessage && currentResult !== null && (
-        <SearchResult
-          city={submittedSearch.city}
-          temperature={currentResult.temperature}
-          weatherCode={currentResult.code}
-          units={submittedSearch.units}
-          fetchedAt={currentResult.fetchedAt}
-        />
+        <>
+          <SearchResult
+            city={currentResult.name}
+            temperature={currentResult.temperature}
+            weatherCode={currentResult.code}
+            units={currentResult.units}
+            fetchedAt={currentResult.fetchedAt}
+          />
+          <button type="button" onClick={saveCurrentResult}>
+            Save location
+          </button>
+        </>
       )}
+
+      <SavedLocationsComponent
+        locations={saved}
+        onRemove={(id) => dispatch({ type: 'remove', id })}
+      />
     </main>
   );
 }

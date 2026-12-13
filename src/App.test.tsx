@@ -57,6 +57,7 @@ describe('App search', () => {
   });
 
   it('uses imperial units and displays a zero-degree temperature', async () => {
+    vi.stubGlobal('crypto', { randomUUID: () => 'new-york-id' });
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
@@ -71,6 +72,33 @@ describe('App search', () => {
     expect(new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get('temperature_unit')).toBe(
       'fahrenheit',
     );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Save location' }));
+    expect(screen.getAllByText('Current temperature: 0°F')).toHaveLength(2);
+  });
+
+  it('saves the current city and removes it from the saved list', async () => {
+    vi.stubGlobal('crypto', { randomUUID: () => 'tbilisi-id' });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({ results: [{ name: 'Tbilisi', latitude: 41.72, longitude: 44.79 }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 14.5, weather_code: 0 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+    const user = await searchFor('Tbilisi');
+    await screen.findByRole('button', { name: 'Save location' });
+
+    await user.click(screen.getByRole('button', { name: 'Save location' }));
+    expect(screen.getAllByRole('heading', { name: 'Tbilisi' })).toHaveLength(2);
+    expect(screen.getByRole('listitem')).toHaveTextContent('Current temperature: 14.5°C');
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tbilisi' })).toBeInTheDocument();
   });
 
   it('shows a useful message when no city matches', async () => {

@@ -80,3 +80,19 @@
 - **Decision & justification:** Chose localized date and time “so it returns something readable.”
 - **Concepts explained:** `Date` converts the millisecond timestamp to a date value, and `toLocaleString()` formats it for the viewer's locale.
 - **TODO:** None.
+
+## 2026-12-13 — Saved locations reducer and list
+
+- **Did:** Added the `SavedLocation` type and reducer, wired `App` to save the current result in the saved shape (converting Fahrenheit to Celsius for `weather.tempC`), and added a saved-list component with remove callbacks.
+- **Options considered:** Manage the collection with `useState` and direct immutable updates, or `useReducer` with actions and a pure transition function. Weighed keeping add/remove/refetch updates consistent, representing each item's fetch lifecycle, and testing update logic in isolation. Read `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`).
+- **Decision & justification:** Choose a reducer to keep list update rules together as per-item refresh actions are added later.
+- **Concepts explained:** `useReducer` routes changes through action objects; saved weather stores temperature in Celsius while retaining each location's selected units.
+- **TODO:** Add Save/Remove tests, run local checks, and add per-item refresh actions in a later slice.
+
+## 2026-12-13 — Saved location tests
+
+- **Did:** Added an App-level test for saving and removing a location, extended the imperial search test to cover saving, and added a reducer test for add/remove behavior. The student reports all tests pass.
+- **Options considered:** Exercise Save/Remove through the App's user-visible flow and test reducer transitions directly; followed the existing testing strategy and Feature 8's component/reducer coverage requirements.
+- **Decision & justification:** Continued with the previously recorded strategy: verify user-visible behavior through `App` and test pure reducer updates separately.
+- **Concepts explained:** The integration test checks the saved-list behavior from the user's perspective; the reducer test checks immutable add/remove transitions.
+- **TODO:** Run coverage, lint, format, and build checks; add tests for per-item refresh when that behavior is implemented.
