@@ -5,6 +5,7 @@ import SearchResult from './components/SearchResult';
 import { type SavedLocation, SavedReducer } from './SavedLocations';
 import SavedLocationsComponent from './components/SavedLocations';
 import { useLocalStorage } from './useLocalStorage';
+import CrashButton from './components/CrashButton';
 
 type CurrentResult = {
   name: string;
@@ -162,11 +163,15 @@ export function App() {
         </>
       )}
 
-      <SavedLocationsComponent
-        locations={saved}
-        onRemove={(id) => dispatch({ type: 'remove', id })}
-        dispatch={dispatch}
-      />
+      <section className="saved-section">
+        <h2>Saved locations</h2>
+        <SavedLocationsComponent
+          locations={saved}
+          onRemove={(id) => dispatch({ type: 'remove', id })}
+          dispatch={dispatch}
+        />
+      </section>
+      <CrashButton />
     </main>
   );
 }
