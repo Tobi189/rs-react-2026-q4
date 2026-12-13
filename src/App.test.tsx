@@ -171,4 +171,25 @@ describe('App search', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByText('Search for a city to see its weather.')).toBeInTheDocument();
   });
+
+  it('restores a saved city after the app remounts', async () => {
+    vi.stubGlobal('crypto', { randomUUID: () => 'tbilisi-id' });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({ results: [{ name: 'Tbilisi', latitude: 41.72, longitude: 44.79 }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ current: { temperature_2m: 14.5, weather_code: 0 } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = render(<App />);
+    const user = await searchFor('Tbilisi');
+    await screen.findByRole('button', { name: 'Save location' });
+    await user.click(screen.getByRole('button', { name: 'Save location' }));
+
+    first.unmount();
+    render(<App />);
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('Current temperature: 14.5°C');
+  });
 });

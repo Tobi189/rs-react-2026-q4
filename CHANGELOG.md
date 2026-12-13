@@ -104,3 +104,19 @@
 - **Decision & justification:** Keep the reducer as the single source of truth instead of keeping a second changing copy of the list.
 - **Concepts explained:** A lazy reducer initializer reads the saved state once; an effect writes updates to local storage.
 - **TODO:** Add a direct `useLocalStorage` test and a Save → remount → restored-list test. Do not treat either as complete yet.
+
+## 2026-12-13 — Persistence tests
+
+- **Did:** Added direct hook tests for persisting/restoring state and falling back on invalid JSON, plus an App test for restoring a saved location after remount. The student reports all tests pass.
+- **Options considered:** Test persistence through the hook in isolation and through the App's save/remount user flow, matching the already recorded testing approach.
+- **Decision & justification:** Completed the two Feature 5 tests previously left pending.
+- **Concepts explained:** The hook test checks storage behavior directly; the App test checks that a saved location survives an app remount.
+- **TODO:** Rerun coverage with the new tests; keep per-item refresh and Error Boundary work open.
+
+## 2026-12-13 — Coverage thresholds met
+
+- **Did:** Recorded the latest coverage report: 95.12% statements, 87.5% branches, 100% functions, and 96.05% lines. The student reports `pnpm coverage` passes.
+- **Options considered:** Compared the report with Feature 8's required thresholds: statements ≥80%, and branch/function/line ≥50%.
+- **Decision & justification:** The current coverage thresholds are met; this confirms the required coverage bar for the current code.
+- **Concepts explained:** The report still identifies unexecuted paths: HTTP failure and incomplete weather payload handling in `App`, the saved-item-without-weather fallback, and the selector's metric branch.
+- **TODO:** Add per-item refresh and the Error Boundary; consider tests for the uncovered paths if behavior coverage needs to expand.
