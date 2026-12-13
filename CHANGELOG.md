@@ -96,3 +96,11 @@
 - **Decision & justification:** Continued with the previously recorded strategy: verify user-visible behavior through `App` and test pure reducer updates separately.
 - **Concepts explained:** The integration test checks the saved-list behavior from the user's perspective; the reducer test checks immutable add/remove transitions.
 - **TODO:** Run coverage, lint, format, and build checks; add tests for per-item refresh when that behavior is implemented.
+
+## 2026-12-13 — Persist saved locations with `useLocalStorage`
+
+- **Did:** Added `useLocalStorage` to initialize the saved-location reducer from browser storage and persist state changes. Invalid JSON falls back to the supplied empty-list initial value. The student reports `pnpm coverage`, `pnpm build`, lint, and format pass locally.
+- **Options considered:** Hydrate and persist the reducer's state through the custom hook, or keep a second hook-owned list synchronized with the reducer. Weighed having one source of truth, invalid-data handling, reusability, and direct testability. Read `docs/hooks.md` → Custom Hooks and `docs/TASK.md` → Feature 5.
+- **Decision & justification:** Keep the reducer as the single source of truth instead of keeping a second changing copy of the list.
+- **Concepts explained:** A lazy reducer initializer reads the saved state once; an effect writes updates to local storage.
+- **TODO:** Add a direct `useLocalStorage` test and a Save → remount → restored-list test. Do not treat either as complete yet.

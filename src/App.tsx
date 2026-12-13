@@ -1,9 +1,10 @@
-import { useEffect, useState, useReducer } from 'react';
+import { useEffect, useState } from 'react';
 
 import SearchBar from './components/SearchBar';
 import SearchResult from './components/SearchResult';
 import { type SavedLocation, SavedReducer } from './SavedLocations';
 import SavedLocationsComponent from './components/SavedLocations';
+import { useLocalStorage } from './useLocalStorage';
 
 type CurrentResult = {
   name: string;
@@ -24,7 +25,7 @@ export function App() {
   const [currentResult, setCurrentResult] = useState<CurrentResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [saved, dispatch] = useReducer(SavedReducer, []);
+  const [saved, dispatch] = useLocalStorage('saved-locations', SavedReducer, []);
 
   useEffect(() => {
     if (submittedSearch === null) return;

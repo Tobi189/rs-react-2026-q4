@@ -21,7 +21,10 @@ async function searchFor(city: string, units: 'metric' | 'imperial' = 'metric') 
   return user;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 describe('App search', () => {
   it('shows loading, then the city and its metric temperature', async () => {
