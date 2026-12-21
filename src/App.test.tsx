@@ -3,8 +3,6 @@ import { App } from './App';
 
 import { MemoryRouter } from 'react-router';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
 describe('App', () => {
   it('renders the catalog page at the root route', () => {
     render(
@@ -21,7 +19,7 @@ describe('App', () => {
         <App />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: /this is about page/iu })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /about the author/iu })).toBeInTheDocument();
   });
 
   it('renders 404 page for an unknown route', () => {
@@ -31,5 +29,16 @@ describe('App', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: /404 page/iu })).toBeInTheDocument();
+  });
+
+  it('has a return link to / on 404 page', () => {
+    render(
+      <MemoryRouter initialEntries={['/unknown']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Back to catalog' });
+    expect(link).toHaveAttribute('href', '/');
   });
 });
