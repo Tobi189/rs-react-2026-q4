@@ -1,39 +1,40 @@
-import { useState, useEffect } from 'react';
-import { getCharacters } from '../api/characters';
-import type { Character } from '../types/character';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 import CharacterCard from '../components/CharacterCard';
+import Pagination from '../components/Pagination';
+import { useCharacters } from '../hooks/useCharacters';
 
 export default function Catalog() {
-  const [characters, setCharacters] = useState<Character[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const pageParam = searchParams.get('page');
+  const parsedPage = Number(pageParam);
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const { characters, loading, error, paginationInfo } = useCharacters(page);
+
+  function handlePageChange(newPage: number) {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(newPage));
+    setSearchParams(params);
+  }
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadCharacters() {
-      try {
-        const data = await getCharacters(controller.signal);
-        if (!controller.signal.aborted) {
-          setCharacters(data.results);
-        }
-      } catch (e) {
-        if (controller.signal.aborted) return;
-        setError(e instanceof Error ? e.message : String(e));
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
+    if (pageParam !== String(page)) {
+      const params = new URLSearchParams(searchParams);
+      params.set('page', String(page));
+      setSearchParams(params, { replace: true });
     }
-
-    loadCharacters();
-    return () => controller.abort();
-  }, []);
+  }, [pageParam, page, searchParams, setSearchParams]);
 
   return (
     <div>
       <h1>Character Catalog</h1>
+
+      {paginationInfo && (
+        <Pagination page={page} totalPages={paginationInfo.pages} onPageChange={handlePageChange} />
+      )}
+
       <ul>
         {characters.map((character) => (
           <li key={character.id}>
@@ -41,6 +42,7 @@ export default function Catalog() {
           </li>
         ))}
       </ul>
+
       {loading && <p>Loading...</p>}
       {error && <p role="alert">{error}</p>}
     </div>

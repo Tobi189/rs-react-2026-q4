@@ -66,3 +66,19 @@
 - **Concepts explained:** Asynchronous effects; narrowing caught errors with `instanceof`; effect cleanup; `AbortController`; network mocking; asynchronous assertions; React list keys; debugging. ChatGPT assisted with these topics.
 - **TODO:** Pagination, search, character details, and E2E implementation remain future work. The application URL schema remains open for the pagination milestone.
 - **Verification:** `pnpm format:fix` completed; `pnpm lint` passed; `pnpm format` passed (all matched files formatted); `pnpm coverage` passed (2 test files, 7 tests; 96.66% statements, 71.42% branches, 100% functions, 100% lines); `pnpm build` passed (TypeScript check and production build); `pnpm verify:harness` passed (instruction files and rule blocks present).
+
+## 2026-12-21 — URL schema decision
+
+- **Did:** Chose query parameters for pagination, search, and selected character details. Example URLs: `/?page=1`, `/?page=2&search=rick`, and `/?page=2&search=rick&details=15`. Planned to use `useSearchParams` to read and update URL state, with the URL as the source of truth for pagination including the default page. No implementation was done in this step.
+- **Options considered:** Query parameters, path parameters, or a combination. Chose query parameters because they are more readable and easier for me to interpret. Reading: `docs/router.md` → Basic Routing (URL values) and Hooks (`useSearchParams`, `useParams`).
+- **Decision & justification:** I prefer query parameters because they are more readable and easier for me to interpret. I intend to use `useSearchParams`; the URL should remain the source of truth for pagination, including the default page.
+- **Concepts explained:** Search parameters, `URLSearchParams`, numeric conversion, and the relationship between URL changes and effect dependencies; ChatGPT explained these concepts.
+- **TODO:** Revisit the details implementation to ensure it satisfies the parameterized route and `Outlet` requirements. No pagination, search, or details implementation is recorded here.
+
+## 2026-12-21 — URL-driven pagination milestone
+
+- **Did:** Implemented pagination from `useSearchParams`, validates the page as a positive integer, and corrects invalid or missing values to the default page. Added Previous/Next controls with disabled boundary states, extracted fetching into `useCharacters`, and added tests for page navigation, URL synchronization, and displayed characters.
+- **Decision & justification:** Kept the URL as the pagination source of truth. Uses `replace` for automatic URL corrections and preserves browser history for intentional navigation. Extracted fetching into a custom hook to separate it from presentation and routing.
+- **Concepts explained:** URL synchronization, callback props, and custom hooks. ChatGPT also assisted with the refactor, formatting, pagination tests, and debugging.
+- **TODO:** Search, character details, styling, E2E, and deployment remain pending.
+- **Verification:** `pnpm format` passed; `pnpm lint` passed; `pnpm coverage` passed (2 files, 8 tests; 98.11% statements, 81.81% branches, 100% functions, 100% lines); `pnpm build` passed; `pnpm verify:harness` passed.
