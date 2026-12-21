@@ -1,10 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { App } from './App';
-
 import { MemoryRouter } from 'react-router';
+import { vi } from 'vitest';
 
 describe('App', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('renders the catalog page at the root route', () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />

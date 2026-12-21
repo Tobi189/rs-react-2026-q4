@@ -41,3 +41,28 @@
 - **Concepts explained:** Accessible roles and duplicate accessible names; relative route matching; link existence versus destination assertions.
 - **TODO:** Decide the URL schema, API integration approach, and broader testing strategy when those features are reached.
 - **Verification:** `pnpm format:fix` completed; `pnpm lint` passed; `pnpm format` passed (all matched files formatted); `pnpm coverage` passed (4 tests; 100% statement and line coverage across 6 measured statements/lines); `pnpm build` passed (TypeScript check and production build); `pnpm verify:harness` passed (instruction files and rule blocks present).
+
+## 2026-12-21 — API selection and response types
+
+- **Did:** Chose the suggested Rick and Morty REST API after independently inspecting its root and an individual character response. Planned request functions in `src/api/` and TypeScript interfaces/types in `src/types/`. The current `src/types/character.ts` defines `CharacterLocation`, `Character`, `PaginationInfo`, and `CharactersResponse` using type aliases; `CharacterLocation` is reused for both `origin` and `location`. The current file includes `location` and spells the pagination property `next`. ChatGPT helped explain individual versus paginated responses, pagination metadata, reusable nested types, and nullable properties. ChatGPT's type review identified a missing `location` property, a typo in `next`, and a redundant type alias; this entry records the review, without asserting when or how those observations were addressed.
+- **Options considered:** The suggested Rick and Morty REST API was selected. The planned code organization separates request functions under `src/api/` from response types under `src/types/`.
+- **Decision & justification:** Selected the suggested API after independently inspecting the API root and an individual character response. Planned the `src/api/` and `src/types/` separation. The rationale for choosing type aliases was not provided in this session.
+- **Concepts explained:** Individual character response versus paginated collection response; pagination metadata; reusable nested types; nullable properties.
+- **TODO:** Keep the application URL schema open for the pagination milestone. API request functions and application integration remain future work.
+
+## 2026-12-21 — Initial network mocking and test organization decision
+
+- **Did:** Decided on an initial approach for testing API requests and organizing tests. No tests were implemented in this step.
+- **Options considered:** Mock `fetch` with Vitest's `vi.stubGlobal`, mock the API function directly, or use MSW. Chose to mock `fetch` so the real `getCharacters` function can run through HTTP error handling and JSON parsing without external network requests. Keep routing tests in `App.test.tsx` and catalog component tests in `Catalog.test.tsx`, organized by responsibility. Reading: `docs/README.md` → Vitest / React Testing Library links.
+- **Decision & justification:** I will use `vi.stubGlobal` to mock fetch because this allows the actual `getCharacters` function to execute, including HTTP error handling and JSON parsing, without depending on external network requests. I will separate routing tests in `App.test.tsx` from catalog component tests in `Catalog.test.tsx` to keep tests organized by responsibility.
+- **Concepts explained:** Mocking `fetch` versus mocking the API function directly versus MSW; the difference between `getByText` and `findByText`.
+- **TODO:** Implement the chosen tests when working on API integration and catalog behavior. The application URL schema remains open for the pagination milestone.
+
+## 2026-12-21 — Character catalog integration milestone
+
+- **Did:** Added the typed `getCharacters` request in `src/api/characters.ts` with HTTP error handling and JSON parsing. `Catalog` uses `useEffect` and `useState` for component-driven fetching and loading, success, and error states; it cancels requests with `AbortController` and effect cleanup, and avoids state updates after cancellation. Added `CharacterCard` with typed props and character image, name, species, and status. Added catalog tests for successful requests, unsuccessful HTTP responses, and a pending request. Stubbed `fetch` in the existing root-route test.
+- **Options considered:** `AbortController` cancellation to stop unnecessary requests and prevent a cancelled request from updating component state. Kept character presentation in a separate `CharacterCard` component so it stays separate from fetching and list management.
+- **Decision & justification:** Used `AbortController` to cancel unnecessary requests and prevent cancelled requests from updating component state. Separated `CharacterCard` from `Catalog` to keep character presentation separate from fetching and list management.
+- **Concepts explained:** Asynchronous effects; narrowing caught errors with `instanceof`; effect cleanup; `AbortController`; network mocking; asynchronous assertions; React list keys; debugging. ChatGPT assisted with these topics.
+- **TODO:** Pagination, search, character details, and E2E implementation remain future work. The application URL schema remains open for the pagination milestone.
+- **Verification:** `pnpm format:fix` completed; `pnpm lint` passed; `pnpm format` passed (all matched files formatted); `pnpm coverage` passed (2 test files, 7 tests; 96.66% statements, 71.42% branches, 100% functions, 100% lines); `pnpm build` passed (TypeScript check and production build); `pnpm verify:harness` passed (instruction files and rule blocks present).
