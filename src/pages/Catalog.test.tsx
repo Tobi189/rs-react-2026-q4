@@ -106,3 +106,84 @@ describe('Pagination', () => {
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('?page=1');
   });
 });
+
+describe('Search', () => {
+  it('updates the URL and resets pagination when searching', async () => {
+    const user = userEvent.setup();
+
+    mockFetch.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          ...catalogData,
+          info: {
+            count: 40,
+            pages: 2,
+            next: null,
+            prev: '?page=1',
+          },
+        }),
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/?page=2']}>
+        <Catalog />
+        <CurrentUrl />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent('?page=2');
+
+    const input = screen.getByRole('searchbox', {
+      name: 'Search characters',
+    });
+
+    await user.type(input, 'rick');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    const currentUrl = screen.getByLabelText('Current URL');
+
+    expect(currentUrl).toHaveTextContent('page=1');
+    expect(currentUrl).toHaveTextContent('search=rick');
+  });
+});
+
+describe('Search from the URL', () => {
+  it('loads a search from the URL and restores all results when cleared', async () => {
+    const user = userEvent.setup();
+
+    mockFetch.mockImplementation((url: string) => {
+      const name = new URL(url).searchParams.get('name');
+
+      if (name === null) return Promise.resolve(Response.json(catalogData));
+      if (name !== 'rick') throw new Error('Unexpected search');
+
+      return Promise.resolve(
+        Response.json({
+          results: [catalogData.results[0]],
+          info: { ...catalogData.info, count: 1 },
+        }),
+      );
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/?page=1&search=rick']}>
+        <Catalog />
+        <CurrentUrl />
+      </MemoryRouter>,
+    );
+
+    const input = screen.getByRole('searchbox', { name: 'Search characters' });
+
+    expect(input).toHaveValue('rick');
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    expect(screen.queryByText('Morty Smith')).not.toBeInTheDocument();
+
+    await user.clear(input);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByText('Morty Smith')).toBeInTheDocument();
+    expect(screen.getByLabelText('Current URL')).toHaveTextContent(/^\?page=1$/u);
+  });
+});

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import CharacterCard from '../components/CharacterCard';
 import Pagination from '../components/Pagination';
 import { useCharacters } from '../hooks/useCharacters';
+import SearchBar from '../components/SearchBar';
 
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -10,12 +11,26 @@ export default function Catalog() {
   const pageParam = searchParams.get('page');
   const parsedPage = Number(pageParam);
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const search = searchParams.get('search') ?? '';
 
-  const { characters, loading, error, paginationInfo } = useCharacters(page);
+  const { characters, loading, error, paginationInfo } = useCharacters(page, search);
 
   function handlePageChange(newPage: number) {
     const params = new URLSearchParams(searchParams);
     params.set('page', String(newPage));
+    setSearchParams(params);
+  }
+
+  function handleSearch(value: string) {
+    const params = new URLSearchParams(searchParams);
+
+    if (value) {
+      params.set('search', value);
+    } else {
+      params.delete('search');
+    }
+
+    params.set('page', '1');
     setSearchParams(params);
   }
 
@@ -30,6 +45,7 @@ export default function Catalog() {
   return (
     <div>
       <h1>Character Catalog</h1>
+      <SearchBar search={search} onSearch={handleSearch} />
 
       {paginationInfo && (
         <Pagination page={page} totalPages={paginationInfo.pages} onPageChange={handlePageChange} />

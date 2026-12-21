@@ -82,3 +82,11 @@
 - **Concepts explained:** URL synchronization, callback props, and custom hooks. ChatGPT also assisted with the refactor, formatting, pagination tests, and debugging.
 - **TODO:** Search, character details, styling, E2E, and deployment remain pending.
 - **Verification:** `pnpm format` passed; `pnpm lint` passed; `pnpm coverage` passed (2 files, 8 tests; 98.11% statements, 81.81% branches, 100% functions, 100% lines); `pnpm build` passed; `pnpm verify:harness` passed.
+
+## 2026-12-22 — URL-driven search milestone
+
+- **Did:** Added `SearchBar`, passed the URL search value to `useCharacters`, and added the Rick and Morty API `name` parameter. Submitting a trimmed search updates the URL and resets `page` to 1; clearing search removes the query value. Added tests for search submission, loading a search from the URL, filtering results, and clearing search. ChatGPT assisted with implementation, debugging, and tests.
+- **Decision & justification:** Continued with the previously chosen query-parameter URL schema. Search submission preserves other query parameters and resets pagination to page 1; no separate new architecture decision was reported.
+- **Review follow-ups:** Pagination copies existing URL params, so active search is preserved by the implementation, but no test currently verifies paging while search is active. Positive/default page correction is implemented but not directly tested. A positive page above the API-reported page count is not clamped and can produce an API error; decide whether to handle that after pagination metadata loads. `Catalog` triggers an Oxlint `max-lines-per-function` warning (59 lines; configured suggestion is 50). `SearchBar` uses `key={search}` to remount its uncontrolled input when URL search changes; consider whether preserving input focus on URL changes matters.
+- **TODO:** Add focused checks for active-search pagination and invalid page correction if desired; consider an out-of-range page behavior. Character details, styling, E2E, and deployment remain pending.
+- **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the `Catalog` max-lines warning; `pnpm coverage` passed (2 files, 10 tests; 98.55% statements, 83.33% branches, 100% functions, 100% lines); `pnpm build` passed; `pnpm verify:harness` passed.

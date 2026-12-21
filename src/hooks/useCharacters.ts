@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { getCharacters } from '../api/characters';
 import type { Character, PaginationInfo } from '../types/character';
 
-export function useCharacters(page: number) {
+export function useCharacters(page: number, search: string) {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export function useCharacters(page: number) {
       setPaginationInfo(null);
 
       try {
-        const data = await getCharacters(page, controller.signal);
+        const data = await getCharacters(page, search, controller.signal);
 
         if (!controller.signal.aborted) {
           setCharacters(data.results);
@@ -36,7 +36,7 @@ export function useCharacters(page: number) {
 
     loadCharacters();
     return () => controller.abort();
-  }, [page]);
+  }, [page, search]);
 
   return { characters, loading, error, paginationInfo };
 }
