@@ -106,3 +106,26 @@
 - **Review follow-up:** The detail test verifies opening content and closing the panel, but does not assert the selected-character URL or verify page/search preservation on close with non-default query values. The implementation copies the current query string on open and close.
 - **TODO:** Add URL/query preservation assertions if desired. No blocker found in the requested checks.
 - **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the existing `Catalog` max-lines-per-function warning (69 lines; suggestion is 50); `pnpm coverage` passed (2 files, 11 tests; 94.89% statements, 70.83% branches, 100% functions, 96.8% lines); `pnpm build` passed; `pnpm verify:harness` passed.
+
+## 2026-12-22 — E2E scope and structure decision
+
+- **Did:** Decided the Playwright E2E scope, selector structure, and network approach. No E2E tests were implemented in this step.
+- **Options considered:** Cover the required journeys (pagination, open/close character details, search, and 404); organize selectors inline or with page-object helpers; use the real API or mocked responses. Reading: `docs/TASK.md` → Feature 9 and `docs/README.md` → Playwright.
+- **Decision & justification:** I will cover all four required journeys. I will use inline role-based selectors because there are only a few short tests and I do not need additional abstraction. I will use the real API to exercise complete application flows and avoid maintaining additional mock data; I understand external API availability can affect test reliability.
+- **Concepts explained:** User-visible E2E coverage, inline role-based selectors, page-object helpers, and the reliability trade-off of using a real API.
+- **TODO:** Implement the decided E2E journeys against the built app.
+
+## 2026-12-22 — E2E network strategy revision
+
+- **Did:** Revised the earlier E2E network decision to use Playwright `page.route()` and `route.fulfill()` mocks. The four journeys and inline role-based selectors remain planned. No tests were implemented in this step.
+- **Options considered:** Real API requests (the earlier decision) or deterministic mocked responses. Changed to mocked responses after inconsistent failures with the real API, including runs configured with one worker; the goal is to avoid external service availability affecting tests, especially in GitHub Actions.
+- **Decision & justification:** Use `page.route()` and `route.fulfill()` because real API requests produced inconsistent failures even with one worker, and deterministic responses avoid dependence on external service availability. Retain inline selectors and all four journeys: pagination, open/close details, search, and 404 navigation.
+- **Concepts explained:** Playwright request interception and fulfilled mock responses.
+- **TODO:** Student will implement the revised E2E tests.
+
+## 2026-12-22 — Playwright E2E milestone
+
+- **Did:** Replaced the starter smoke spec with four Playwright journeys using inline role-based selectors and `page.route()` / `route.fulfill()` API responses: pagination, search, opening and closing character details while preserving search, and 404 navigation back to the catalog. ChatGPT assisted with implementation, debugging, network mocking, and test improvements.
+- **Decision & justification:** Implemented the previously recorded scope and revised mocked-network strategy. The tests exercise user-visible behavior against the built app.
+- **TODO:** No Feature 9 E2E journeys remain open. Deployment remains a separate task requirement.
+- **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the `Catalog` max-lines-per-function warning (69 lines; suggestion is 50); `pnpm test` passed (2 files, 11 tests); `pnpm coverage` passed (94.89% statements, 70.83% branches, 100% functions, 96.8% lines); `pnpm build` passed; `pnpm e2e` passed (4 Playwright tests); `pnpm verify:harness` passed.
