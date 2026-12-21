@@ -9,9 +9,7 @@ export default function About() {
       </p>
       <nav>
         <a href="https://github.com/Tobi189">GitHub — Tobi189</a>
-        <a href="https://github.com/rolling-scopes-school/tasks/blob/master/react/README.md">
-          RS School React Course
-        </a>
+        <a href="https://wearecommunity.io/events/rs-react-2026q4">RS School React Course</a>
       </nav>
     </>
   );

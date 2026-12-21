@@ -129,3 +129,11 @@
 - **Decision & justification:** Implemented the previously recorded scope and revised mocked-network strategy. The tests exercise user-visible behavior against the built app.
 - **TODO:** No Feature 9 E2E journeys remain open. Deployment remains a separate task requirement.
 - **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the `Catalog` max-lines-per-function warning (69 lines; suggestion is 50); `pnpm test` passed (2 files, 11 tests); `pnpm coverage` passed (94.89% statements, 70.83% branches, 100% functions, 96.8% lines); `pnpm build` passed; `pnpm e2e` passed (4 Playwright tests); `pnpm verify:harness` passed.
+
+## 2026-12-22 — Deployment basename and course link update
+
+- **Did:** Set `BrowserRouter`'s basename to `import.meta.env.BASE_URL` and changed the About course link to the RS School React 2026 Q4 WeAreCommunity event. ChatGPT assisted with deployment workflow investigation and explaining the basename fix.
+- **Decision & justification:** Use Vite's `BASE_URL` for the router basename so routing can follow the configured Vite base in local and deployed builds. Link directly to the specific 2026 Q4 React course event.
+- **Review finding:** The changed link resolves to the RS School React Course 2026 Q4 event. This checkout has no Vite `base` setting and its visible workflow is CI-only; the verified local build therefore uses root-relative `/assets/...`. A deployment build must provide the Pages subpath as Vite's base for the basename change to take effect there. The remote deployment path and fallback were not verified in this checkout.
+- **TODO:** Confirm the Pages build supplies the correct Vite base path and verify the deployed nested routes.
+- **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the `Catalog` max-lines-per-function warning (69 lines; suggestion is 50); `pnpm test` passed (2 files, 11 tests); `pnpm coverage` passed (94.89% statements, 70.83% branches, 100% functions, 96.8% lines); `pnpm build` passed; `pnpm e2e` passed (4 Playwright tests); `pnpm verify:harness` passed.
