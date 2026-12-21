@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import Catalog from './Catalog';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
+import { App } from '../App';
 
 const mockFetch = vi.fn();
 
@@ -186,4 +187,38 @@ describe('Search from the URL', () => {
     expect(await screen.findByText('Morty Smith')).toBeInTheDocument();
     expect(screen.getByLabelText('Current URL')).toHaveTextContent(/^\?page=1$/u);
   });
+});
+
+it('opens and closes character details', async () => {
+  const user = userEvent.setup();
+
+  const rick = {
+    ...catalogData.results[0],
+    gender: 'Male',
+    origin: { name: 'Earth' },
+    location: { name: 'Citadel' },
+    episode: ['1', '2'],
+  };
+
+  mockFetch.mockImplementation((url: string) => {
+    const data = url.endsWith('/character/1') ? rick : catalogData;
+    return Promise.resolve(Response.json(data));
+  });
+
+  render(
+    <MemoryRouter initialEntries={['/?page=1']}>
+      <App />
+    </MemoryRouter>,
+  );
+
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+
+  await user.click(await screen.findByText('Rick Sanchez'));
+
+  expect(await screen.findByText('Origin: Earth')).toBeInTheDocument();
+  expect(screen.getByText('Morty Smith')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('link', { name: /close/iu }));
+
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 });

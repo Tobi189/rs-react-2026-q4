@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams, Outlet, Link } from 'react-router';
 import CharacterCard from '../components/CharacterCard';
 import Pagination from '../components/Pagination';
 import { useCharacters } from '../hooks/useCharacters';
@@ -43,21 +43,31 @@ export default function Catalog() {
   }, [pageParam, page, searchParams, setSearchParams]);
 
   return (
-    <div>
+    <div className="catalog">
       <h1>Character Catalog</h1>
+
       <SearchBar search={search} onSearch={handleSearch} />
 
       {paginationInfo && (
         <Pagination page={page} totalPages={paginationInfo.pages} onPageChange={handlePageChange} />
       )}
 
-      <ul>
-        {characters.map((character) => (
-          <li key={character.id}>
-            <CharacterCard character={character} />
-          </li>
-        ))}
-      </ul>
+      <div className="catalog-content">
+        <ul className="character-list">
+          {characters.map((character) => (
+            <li key={character.id}>
+              <Link
+                className="character-card"
+                to={`/character/${character.id}?${searchParams.toString()}`}
+              >
+                <CharacterCard character={character} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <Outlet />
+      </div>
 
       {loading && <p>Loading...</p>}
       {error && <p role="alert">{error}</p>}

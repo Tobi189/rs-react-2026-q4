@@ -90,3 +90,19 @@
 - **Review follow-ups:** Pagination copies existing URL params, so active search is preserved by the implementation, but no test currently verifies paging while search is active. Positive/default page correction is implemented but not directly tested. A positive page above the API-reported page count is not clamped and can produce an API error; decide whether to handle that after pagination metadata loads. `Catalog` triggers an Oxlint `max-lines-per-function` warning (59 lines; configured suggestion is 50). `SearchBar` uses `key={search}` to remount its uncontrolled input when URL search changes; consider whether preserving input focus on URL changes matters.
 - **TODO:** Add focused checks for active-search pagination and invalid page correction if desired; consider an out-of-range page behavior. Character details, styling, E2E, and deployment remain pending.
 - **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the `Catalog` max-lines warning; `pnpm coverage` passed (2 files, 10 tests; 98.55% statements, 83.33% branches, 100% functions, 100% lines); `pnpm build` passed; `pnpm verify:harness` passed.
+
+## 2026-12-22 — Master-detail URL structure decision
+
+- **Did:** Chose a named child path segment for character details, while keeping pagination and search in query parameters. No implementation was started.
+- **Options considered:** A named nested segment such as `/character/:id` or a direct child parameter such as `/:id`; the task requires a parameterized detail route rendered through `Outlet`. Read `docs/TASK.md` → Feature 4 and `docs/router.md` → Basic Routing, Hooks (`useParams`), and Navigation and Outlet.
+- **Decision & justification:** Chose the named child segment because it is more descriptive, clearly distinguishes character details from other routes, and avoids accidentally treating arbitrary unknown paths such as `/something` as character routes.
+- **Concepts explained:** Path parameters and nested rendering through `Outlet`.
+- **TODO:** Implement the nested parameterized detail route, loading indicator, and close control in the Feature 4 milestone.
+
+## 2026-12-22 — Master-detail routing milestone
+
+- **Did:** Added nested `character/:id` routing, clickable character cards, `getCharacter` and the `useCharacter` hook, detail loading/error states, and a close link that returns to the catalog while retaining query parameters. Added a unit test for opening and closing details. Added responsive CSS for the catalog/detail layout. ChatGPT assisted with implementation, styling, explanations, and testing.
+- **Decision & justification:** Implemented the previously chosen named child segment. Character details render through the Catalog `Outlet`; page and search remain query parameters.
+- **Review follow-up:** The detail test verifies opening content and closing the panel, but does not assert the selected-character URL or verify page/search preservation on close with non-default query values. The implementation copies the current query string on open and close.
+- **TODO:** Add URL/query preservation assertions if desired. No blocker found in the requested checks.
+- **Verification:** `pnpm format` passed; `pnpm lint` exited successfully with the existing `Catalog` max-lines-per-function warning (69 lines; suggestion is 50); `pnpm coverage` passed (2 files, 11 tests; 94.89% statements, 70.83% branches, 100% functions, 96.8% lines); `pnpm build` passed; `pnpm verify:harness` passed.
