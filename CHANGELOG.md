@@ -39,3 +39,11 @@
 - **Decision & justification:** Chose separate Zustand stores for products and cart because they have different responsibilities and only the cart requires persistence.
 - **Concepts explained:** Store organization, responsibility boundaries, independent persistence, and cross-store coordination.
 - **TODO:** Decide the specific persistence implementation.
+
+## 2026-12-27 — Product store implementation
+
+- **Did:** Implemented `Product` and `CartItem` types, a FakeStore API function, and a Zustand product store with products, loading state, and errors.
+- **Options considered:** Applied the previously documented product-source and store-organization decisions; no additional architectural decisions were made.
+- **Decision & justification:** Implemented the planned product API and separate product store with ChatGPT guidance, code reviews, and corrections.
+- **Concepts explained:** HTTP response validation, error propagation, Zustand `create` syntax, higher-order functions, partial updates with `set`, and TypeScript error narrowing.
+- **TODO:** Implement the cart store.
