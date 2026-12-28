@@ -55,3 +55,19 @@
 - **Decision & justification:** Chose Zustand's `persist` middleware because we are already using Zustand and it handles saving and restoring the cart automatically with less boilerplate. Chose `partialize` to persist only cart items.
 - **Concepts explained:** Functional state updates, immutable array operations, `set` and `get`, middleware, hydration, and `partialize`. I initially implemented several cart operations; ChatGPT reviewed my attempts, explained mistakes, and provided the completed store implementation, including persistence.
 - **TODO:** Connect the store to the UI and verify persistence and cart behaviour.
+
+## 2026-12-28 — Router and page integration
+
+- **Did:** Implemented `HashRouter` with nested routes, shared `MainLayout`, product catalogue, dynamic product details route, and 404 fallback. Connected the product store with `useEffect` loading and loading/error states, added cart buttons, and derived total quantity with a Zustand selector and `reduce`.
+- **Options considered:** Applied the previously logged React Router choice; catalogue, dynamic detail, and fallback routes were organized under the shared layout.
+- **Decision & justification:** Followed the previously logged React Router decision and nested the routes under `MainLayout` to share the header and cart summary.
+- **Concepts explained:** Selective subscriptions, derived state, `useEffect` dependencies, and nested routing. ChatGPT provided implementation examples, explanations, and code review; I implemented the initial page components.
+- **TODO:** Finish product details content and the cart drawer.
+
+## 2026-12-28 — Cart drawer and state integration
+
+- **Did:** Integrated the cart drawer with cart and product stores, including item matching, totals, cart actions, conditional rendering, accessibility, and unavailable-product handling.
+- **Options considered:** Local `useState` in `MainLayout` vs Zustand for cart visibility, considering which components need visibility state and whether it needs persistence.
+- **Decision & justification:** Chose local `useState` in `MainLayout` because only the header and drawer need visibility state and it does not need to persist.
+- **Concepts explained:** Zustand selectors, combining product and cart data with `map` and `find`, calculating totals with `reduce`, conditional rendering, and cart action handlers. After reviewing an initial AI-generated implementation, I rebuilt the drawer incrementally; ChatGPT then refactored it into smaller components, generated CSS, and added accessibility and unavailable-product handling.
+- **TODO:** Implement theme context, finish product details, style the application, and add automated tests.
