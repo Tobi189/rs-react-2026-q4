@@ -11,7 +11,7 @@ type ProductStore = {
 
 export const useProductStore = create<ProductStore>()((set) => ({
   products: [],
-  isLoading: false,
+  isLoading: true,
   error: null,
   loadProducts: async () => {
     try {

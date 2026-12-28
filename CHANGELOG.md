@@ -87,3 +87,11 @@
 - **Decision & justification:** Implemented the previously chosen React Context approach for theme management.
 - **Concepts explained:** Context providers and consumers, `ReactNode`, functional state updates, dataset attributes, and test wrappers. I implemented the functionality and applied corrections with ChatGPT guidance, examples, and code review.
 - **TODO:** Add visual theme styling.
+
+## 2026-12-29 — Product details page
+
+- **Did:** Implemented the product details page with route parameters, product and cart store selectors, loading/error/missing-product states, product information and ratings, and an add-to-cart action.
+- **Options considered:** Read product details from the existing product store or make another API request, considering the catalogue fetch already performed by the shared layout.
+- **Decision & justification:** Chose the existing product store because the shared layout already fetches the catalogue, avoiding an additional API request.
+- **Concepts explained:** `useParams`, Zustand selectors, loading state, and variable shadowing. ChatGPT reviewed the code and identified variable shadowing and an initial loading-state issue; I applied the corrections.
+- **TODO:** Continue with the remaining application work and verification.
