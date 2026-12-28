@@ -3,6 +3,7 @@ import { Link, Outlet } from 'react-router';
 import { CartDrawer } from '../components/CartDrawer';
 import { useCartStore } from '../stores/cartStore';
 import { useProductStore } from '../stores/productStore';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function MainLayout() {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -21,6 +22,7 @@ export function MainLayout() {
         <Link to="/">
           <h1>Mini-shop</h1>
         </Link>
+        <ThemeToggle />
         <button
           type="button"
           aria-haspopup="dialog"

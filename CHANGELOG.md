@@ -71,3 +71,19 @@
 - **Decision & justification:** Chose local `useState` in `MainLayout` because only the header and drawer need visibility state and it does not need to persist.
 - **Concepts explained:** Zustand selectors, combining product and cart data with `map` and `find`, calculating totals with `reduce`, conditional rendering, and cart action handlers. After reviewing an initial AI-generated implementation, I rebuilt the drawer incrementally; ChatGPT then refactored it into smaller components, generated CSS, and added accessibility and unavailable-product handling.
 - **TODO:** Implement theme context, finish product details, style the application, and add automated tests.
+
+## 2026-12-28 — Context API vs external store
+
+- **Did:** Documented the state-management rationale for theme and cart.
+- **Options considered:** React Context for theme and Zustand for cart, considering update frequency, application-wide use, and selective subscriptions.
+- **Decision & justification:** Chose React Context for theme because it changes infrequently and affects the whole application's appearance. Cart state changes more often, so Zustand selectors let components subscribe to the state they need and avoid store-driven re-renders from unrelated changes. This rationale explains why theme belongs in Context while cart belongs in the external store.
+- **Concepts explained:** Context providers and consumers, prop drilling, Context updates, and Zustand selective subscriptions.
+- **TODO:** Implement theme context; the theme implementation is not complete.
+
+## 2026-12-28 — Theme Context implementation
+
+- **Did:** Implemented `ThemeContext`, `ThemeProvider`, and `ThemeToggle`; wrapped the app with the provider, synchronized the theme to the HTML `data-theme` attribute, placed the toggle in the shared header, and updated the App test wrapper.
+- **Options considered:** Applied the previously documented Context decision for theme state.
+- **Decision & justification:** Implemented the previously chosen React Context approach for theme management.
+- **Concepts explained:** Context providers and consumers, `ReactNode`, functional state updates, dataset attributes, and test wrappers. I implemented the functionality and applied corrections with ChatGPT guidance, examples, and code review.
+- **TODO:** Add visual theme styling.
