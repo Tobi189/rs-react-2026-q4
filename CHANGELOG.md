@@ -47,3 +47,11 @@
 - **Decision & justification:** Implemented the planned product API and separate product store with ChatGPT guidance, code reviews, and corrections.
 - **Concepts explained:** HTTP response validation, error propagation, Zustand `create` syntax, higher-order functions, partial updates with `set`, and TypeScript error narrowing.
 - **TODO:** Implement the cart store.
+
+## 2026-12-28 — Cart store implementation and persistence
+
+- **Did:** Implemented cart operations for adding, removing, increasing and decreasing quantities, clearing the cart, and persisting cart items to `localStorage`.
+- **Options considered:** Zustand `persist` middleware, a custom React hook, and manual store subscriptions.
+- **Decision & justification:** Chose Zustand's `persist` middleware because we are already using Zustand and it handles saving and restoring the cart automatically with less boilerplate. Chose `partialize` to persist only cart items.
+- **Concepts explained:** Functional state updates, immutable array operations, `set` and `get`, middleware, hydration, and `partialize`. I initially implemented several cart operations; ChatGPT reviewed my attempts, explained mistakes, and provided the completed store implementation, including persistence.
+- **TODO:** Connect the store to the UI and verify persistence and cart behaviour.
