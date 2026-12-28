@@ -95,3 +95,19 @@
 - **Decision & justification:** Chose the existing product store because the shared layout already fetches the catalogue, avoiding an additional API request.
 - **Concepts explained:** `useParams`, Zustand selectors, loading state, and variable shadowing. ChatGPT reviewed the code and identified variable shadowing and an initial loading-state issue; I applied the corrections.
 - **TODO:** Continue with the remaining application work and verification.
+
+## 2026-12-29 — Responsive styling and theme integration
+
+- **Did:** Added light and dark theme custom properties, global styles, a Flexbox header, responsive CSS Grid catalogue, product card styling, and product details layout.
+- **Options considered:** Native CSS with a minimal responsive layout vs adding a styling library, considering consistency and dependency overhead.
+- **Decision & justification:** Chose native CSS with a minimal responsive layout to keep the interface consistent without additional libraries.
+- **Concepts explained:** CSS custom properties, theme selectors, Flexbox, CSS Grid, and responsive media queries. ChatGPT guided and reviewed the CSS, corrected mistakes, and completed responsive styles, the product details layout, and visual refinements.
+- **TODO:** Deployment and final submission.
+
+## 2026-12-29 — Unit and end-to-end testing
+
+- **Did:** Added Vitest and React Testing Library coverage for cart store updates and persistence, component interactions, theme switching, API errors, and missing products; added Playwright journeys for cart operations, navigation and reload persistence, and theme switching.
+- **Options considered:** Vitest and React Testing Library for store/component behavior, Playwright for browser journeys, and mocked vs external API responses.
+- **Decision & justification:** Used mocked API responses to keep tests predictable and independent of external API availability. ChatGPT generated test implementations from my application; I reviewed the files and understood their structure, assertions, and behavior.
+- **Concepts explained:** Store and component assertions, user interactions, API mocking, and end-to-end journeys.
+- **TODO:** Deployment and final submission. Test results have not been recorded here.
