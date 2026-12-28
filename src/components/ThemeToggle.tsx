@@ -1,7 +1,7 @@
-import { useContext } from 'react';
+import { memo, useContext } from 'react';
 import { ThemeContext } from '../context/ThemeContext';
 
-export function ThemeToggle() {
+export const ThemeToggle = memo(function ThemeToggle() {
   const context = useContext(ThemeContext);
 
   if (!context) {
@@ -15,4 +15,4 @@ export function ThemeToggle() {
       {theme === 'light' ? 'Dark mode' : 'Light mode'}
     </button>
   );
-}
+});

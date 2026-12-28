@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { useCartStore } from '../stores/cartStore';
 import type { Product } from '../types/product';
 type CartItemRowProps = { product: Product; quantity: number };
-export function CartItemRow({ product, quantity }: CartItemRowProps) {
+export const CartItemRow = memo(function CartItemRow({ product, quantity }: CartItemRowProps) {
   const increaseQuantity = useCartStore((state) => state.increaseQuantity);
   const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -43,4 +44,4 @@ export function CartItemRow({ product, quantity }: CartItemRowProps) {
       </div>
     </article>
   );
-}
+});
